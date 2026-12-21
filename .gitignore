@@ -1,0 +1,17 @@
+.venv/
+runtime/
+__pycache__/
+*.py[cod]
+*.log
+.pytest_cache/
+.env*
+*.lnk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/
+.auth/
+storage_state.json
+Tracecamp-progress*.json
