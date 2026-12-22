@@ -3,24 +3,24 @@ let pairKey='',studio=null
 const currentStudio=()=>document.getElementById('studio')
 const codeLink=i=>'<a class="primary codecta" href="#code'+(i+1)+'">'+icon('code',18)+' Live editor</a>'
 function workspace(i){
-const draft=localStorage.getItem('tc-draft-'+i)??examples[i]
+const draft=localStorage.getItem('sauce-draft-'+i)??examples[i]
 studio={i,native:true,src:draft,frames:[],pos:-1,running:false,follow:true}
 return `<section id="studio"><div class="spread studiohead"><a href="#day${i+1}">${icon('book')} Day ${i+1} lesson</a><div class="row"><label for="switchDay">Exercise</label><select id="switchDay" onchange="location.hash='code'+this.value">${days.map((d,j)=>'<option value="'+(j+1)+'" '+(i===j?'selected':'')+'>Day '+(j+1)+' · '+esc(d[0])+'</option>').join('')}</select></div></div>
 <div class="spread worktitle"><h1>Live editor</h1><span id="connectStatus" class="secondary" role="status">Starting Python…</span></div>
 <p class="taskline">${drills[i][0]}</p>
-<div id="runtimeBar"><b>${icon('code',20)} Playwright Python</b><span id="environment">pytest · Chromium on this computer</span></div>
+<details><summary>Explain my example line by line</summary>${recipe(i)}</details><div id="runtimeBar"><b>${icon('code',20)} Playwright Python</b><span id="environment">pytest · Chromium on this computer</span></div>
 <div class="bench"><section class="desk"><div class="filebar spread"><b>🐍 &nbsp;${fileName(i)}</b><span id="saved">Saved locally</span></div>
 <div class="editbox"><div class="gutter" aria-hidden="true"><div id="numbers"></div></div><div class="paper"><pre id="highlight" aria-hidden="true"></pre><textarea id="source" aria-label="Python source code" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" wrap="off"></textarea></div></div>
 <div class="commands spread"><div class="row"><button id="runTest" class="primary" onclick="launchTest()">${icon('play',15)}Run test</button><button id="stopTest" hidden onclick="stopTest()">Stop</button><button onclick="resetSource()" id="resetTest">Reset</button><button onclick="downloadDraft()" title="Download your code">${icon('down',17)}Save .py</button></div><span>Ctrl + Enter</span></div></section>
-<section class="watch"><div class="spread filebar"><b>${icon('lab',18)} <span id="playTitle">Chromium replay</span></b><span id="runState">Ready</span></div><div class="viewport" id="viewport"><img class="avatar" src="robot.svg" alt=""><b>${i===1?'Python only · no browser needed':'Your test will appear here'}</b><p>Run the test to inspect each recorded step.</p></div><div class="transport"><div class="spread"><button onclick="seekFrame(-1)" aria-label="Previous action">‹</button><button id="replay" onclick="toggleReplay()">Replay</button><button onclick="seekFrame(1)" aria-label="Next action">›</button><input id="scrub" aria-label="Recorded step" type="range" min="0" max="0" value="0" oninput="selectFrame(+this.value)"><span id="counter">0 / 0</span></div><div id="caption">Waiting for your first run</div></div></section></div>
+<section class="watch"><div class="spread filebar"><b>${icon('lab',18)} <span id="playTitle">Chromium replay</span></b><span id="runState">Ready</span></div><div class="viewport" id="viewport"><img class="avatar" src="robot.svg" alt=""><b>${i===24?'HTTP request · no tab':'Your test will appear here'}</b><p>Run the test to inspect each recorded step.</p></div><div class="transport"><div class="spread"><button onclick="seekFrame(-1)" aria-label="Previous action">‹</button><button id="replay" onclick="toggleReplay()">Replay</button><button onclick="seekFrame(1)" aria-label="Next action">›</button><input id="scrub" aria-label="Recorded step" type="range" min="0" max="0" value="0" oninput="selectFrame(+this.value)"><span id="counter">0 / 0</span></div><div id="caption">Waiting for your first run</div></div></section></div>
 <section id="coachMsg" class="card pad" aria-live="polite"><h3>Mentor feedback</h3><p>Try the example, then change one thing. The on-device classifier uses your error and the failing line to suggest a fix. Ask about any line or course topic. Generative answers are optional on supported browsers.</p></section>
-<div class="bench extras"><details><summary>Today's challenge</summary><p>${drills[i][1]}</p><details><summary>Hint and expected result</summary><p>${drills[i][2]}</p></details></details><details><summary>Reference code</summary>${code(examples[i],fileName(i))}</details></div>
+<div class="bench extras"><details><summary>Optional practice</summary><p>${drills[i][1]}</p><details><summary>Hint and expected result</summary><p>${drills[i][2]}</p></details></details><details><summary>Worked example</summary>${code(examples[i],fileName(i))}</details></div>
 <details id="outputPane"><summary>Test output and action history</summary><div id="events"></div><pre id="consoleOut">Run a test to see output.</pre></details>
 <p class="muted">Python runs on your computer. The replay shows screenshots from the actual browser. Recording can affect timing. Tests stop after 90 seconds. Only run trusted code.</p></section>`}
 function startStudio(){
 let e=$('#source')
 e.value=studio.src
-e.oninput=()=>{studio.src=e.value;localStorage.setItem('tc-draft-'+studio.i,e.value);$('#saved').textContent='Saved locally';paint();if(studio.ran&&!studio.running&&e.value!==studio.atRun)$('#saved').textContent='Edited since run'}
+e.oninput=()=>{studio.src=e.value;localStorage.setItem('sauce-draft-'+studio.i,e.value);$('#saved').textContent='Saved locally';paint();if(studio.ran&&!studio.running&&e.value!==studio.atRun)$('#saved').textContent='Edited since run'}
 e.onscroll=()=>{$('#highlight').style.transform='translate('+-e.scrollLeft+'px,'+-e.scrollTop+'px)';$('#numbers').style.transform='translateY('+-e.scrollTop+'px)'}
 e.onkeydown=ev=>{
 if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter'){ev.preventDefault();launchTest();return}
@@ -69,7 +69,7 @@ let f=a[studio.pos],shot=a.slice(0,studio.pos+1).reverse().find(v=>v.shot)
 $('#scrub').max=a.length-1;$('#scrub').value=studio.pos;$('#counter').textContent=(studio.pos+1)+' / '+a.length
 $('#caption').textContent=(f.line?'Line '+f.line+' · ':'')+f.label
 if(shot){$('#viewport').innerHTML='<button class="capture" aria-label="Expand browser snapshot" onclick="zoomShot()"><img alt="Recorded Chromium page" src="data:image/jpeg;base64,'+shot.shot+'"></button>'}
-else $('#viewport').innerHTML='<img class="avatar" src="robot.svg" alt=""><b>'+esc(f.label)+'</b><p>'+(studio.i===1?'This lesson uses Python without a browser.':'No screenshot at this point.')+'</p>'
+else $('#viewport').innerHTML='<img class="avatar" src="robot.svg" alt=""><b>'+esc(f.label)+'</b><p>'+(studio.i===24?'This step uses HTTP without opening a tab.':'No screenshot at this point.')+'</p>'
 if($('#source').value===studio.atRun){paint(f.line,f.problem)
 if(f.line){let e=$('#source');e.scrollTop=Math.max(0,(f.line-1)*24-e.clientHeight/2);e.onscroll()}}
 }
@@ -94,7 +94,7 @@ title=summary
 body=checks.length?'Your run passed. '+guide[i][0]:'pytest returned success, but I did not spot a direct assert or expect check. An action alone can pass even if the page shows the wrong result.'
 let expected=examples[i].split('\n').filter(s=>/^\s*(assert\s|expect\s*\()/.test(s)).pop()?.trim()
 if(expected&&!studio.atRun.includes(expected))more='Compare your final check with the lesson goal. A different assertion can be valid, but pytest only checks what you wrote. Reference: '+expected
-else more='Next challenge · '+drills[i][1]
+else more='Optional practice · '+drills[i][1]
 }else{
 title=line?'Check line '+line:'Let’s diagnose the run'
 body='Read the earliest error below. Check the highlighted line against the reference, then retry one change at a time.'
@@ -107,18 +107,18 @@ else if(/ModuleNotFoundError|ImportError/.test(out))body='Check the import spell
 else if(/NameError/.test(out))body='Python cannot find this name. Check capitalization, quotes around text, imports and whether the variable was assigned before this line.'
 else if(/AttributeError/.test(out))body='Check which object owns the method. Python Playwright uses snake_case such as get_by_role. A Page opens URLs, while a Locator targets a control.'
 else if(/strict mode violation/.test(out))body='The locator matched multiple elements. Read the matching elements in pytest output. Scope the lookup to the right region or add the accessible name. Avoid picking the first by accident.'
-else if(/ERR_CONNECTION_REFUSED/.test(out))body='The page address did not answer. Check that you used http://127.0.0.1:41238/ and that the runner is still open.'
+else if(/net::ERR_|ERR_CONNECTION_REFUSED/.test(out))body='Check your internet connection and open SauceDemo manually. A network error can happen before a locator runs.'
 else if(/Executable doesn't exist/.test(out))body='The runner environment is missing its Chromium binary. Restart the launcher and check the browser installation log.'
 else if(/TimeoutError|Timeout .*exceeded/.test(out)&&!/AssertionError/.test(out))body='The action never became ready. Check the previous screenshot for the correct page, then compare the control’s visible name, frame and enabled state. A longer timeout will not fix a wrong selector.'
 else if(/AssertionError|assert /.test(out)){
-body=src.includes('to_have_title')?'The title is the text in the browser tab. Compare capitalization and spaces with the actual title. The shop title is Fieldshop.':src.includes('status')?'Look at the status in the last shop snapshot. Check cart, email, consent and delivery in order. A mocked stock response can also change this message.':src.includes('count')?'Compare the number of clicks with the expected quantity. If you read Updating…, use a retrying expectation on the locator.':'The observed result differed from your prediction. Read the actual and expected values before changing the assertion. Decide whether setup, application behavior or expectation is wrong.'}
+body='Read expected and actual in the report. Compare with the screenshot before changing the check.'}
 let ref=book[i].find(r=>r[0]===line)
 if(ref&&src.trim()===ref[1].trim())more='What this line does · '+ref[4]
 else if(src.trim())more='Your code · '+src.trim()
 evidence=details||out.slice(-550)}
 $('#coachMsg').className='card pad '+(passed?'goodrun':'badrun')
 $('#coachMsg').innerHTML='<small>Mentor feedback</small><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+(evidence?'<pre>'+esc(evidence)+'</pre>':'')+(more?'<p>'+esc(more)+'</p>':'')+(line&&!passed?'<button class="secondary" onclick="jumpLine('+line+')">Go to line '+line+'</button>':'')
-if(!/^Stopped/.test(out))mentor(result,line,src);$('#consoleOut').textContent=out
+if(!/^Stopped/.test(out)&&!/net::ERR_/.test(out))mentor(result,line,src);$('#consoleOut').textContent=out
 $('#events').innerHTML=studio.frames.map((f,k)=>'<button onclick="selectFrame('+k+');document.querySelector(\'.bench\').scrollIntoView()">'+(f.line?'Line '+f.line+' · ':'')+esc(f.label)+'</button>').join('')
 }
 function jumpLine(line){let e=$('#source'),rows=e.value.split('\n'),p=rows.slice(0,line-1).reduce((n,s)=>n+s.length+1,0);e.focus();e.setSelectionRange(p,p+(rows[line-1]?.length||0));e.scrollTop=Math.max(0,(line-1)*24-e.clientHeight/2)}

@@ -2,11 +2,11 @@ const lessonsAI=[
 ['Spacing','IndentationError unexpected indent indentation unindent TabError tabs spaces indented block after function definition','Python uses spaces to decide which steps belong together.','Use four spaces under def and another four under a loop or with. Align the next independent step with the line that opened the block.'],
 ['Syntax','SyntaxError expected colon invalid syntax unterminated string literal quote bracket closed parenthesis EOF unexpected token','Python stopped before it could start the test.','Read the marked line and the one just above it. Match every quote and bracket, and put a colon after a function or loop header.'],
 ['Discovery','no tests collected test functions found discovery empty fixture missing not found test_ pytest parameter fixture name','The test runner could not find the test or a value it needs.','Start your function name with test_. Use page as its argument for a browser tab. Each extra argument needs a fixture or a parameter row.'],
-['Unique match','Ambiguous strict mode violation matches multiple buttons duplicates more than one two controls','More than one control fits your description.','Add the name to the role. For example, use page.get_by_role("button", name="Add to cart").'],
-['Find a control','Missing no match element locator role label timeout waiting for selector visibility hidden did you mean control click not found','The test could not find the control in the expected state.','Check the spelling against the last shop view. Look for a frame or a previous step that needs to reveal the control.'],
-['Title','Page title expected to_have_title fieldshop title mismatch browser tab','The text on the tab and the text in your test differ.','Check the capital F and lowercase s in Fieldshop. The text inside the page is checked separately with a heading locator.'],
-['Cart','Cart count quantity counter updating qty range clicks number text expected cart_label test_quantity','Your expected count and the shop result disagree.','Count the add actions. A loop with range(3) runs three times. For a delayed counter, check its locator with expect instead of reading the text immediately.'],
-['Checkout','Confirmed Express Standard status Check email terms accept sold out stock processing order try again consent receipt','The shopper reached a different checkout state.','Check the bag, email, terms and delivery in that order. If the stock response is mocked, check that response before changing the assertion.'],
+['Unique match','Ambiguous strict mode violation matches multiple buttons duplicates more than one two controls','More than one control fits your description.','Add the name to the role. For example, use page.get_by_role("button", name="Login").'],
+['Find a control','Missing no match element locator role label timeout waiting for selector visibility hidden did you mean control click not found','The test could not find the control in the expected state.','Check the spelling against the last screenshot. Look for a frame or a previous step that needs to reveal the control.'],
+['Title','Page title expected to_have_title Swag Labs title mismatch browser tab','The text on the tab and the text in your test differ.','On SauceDemo check the space and both capitals in Swag Labs. The text inside the page is checked separately with a heading locator.'],
+['Cart','badge quantity cart counter','The count was different.','Check the product and number of clicks. The badge disappears when empty.'],
+['Checkout','checkout postal first last name total confirmation','The checkout did not reach the expected step.','Check the cart row, required names and zip code before Continue. Verify the amount before Finish.'],
 ['Python name','NameError AttributeError has no attribute not defined object variable parameter undefined import function api spelling','Python could not identify that name or method.','Check capitalization and assign a value before using it. Playwright Python uses snake_case, such as get_by_role.'],
 ['Unsupported','Unsupported practice runner import limited course address supports practice browser exercise files browser only Chromium','The test requested a feature that was unavailable.','Read the pytest error and compare the installed package version with the API you called.'],
 ['Prediction','AssertionError expected actual value condition false assert compare equal mismatch returned result check','Your code ran, but the result disagreed with your prediction.','Compare expected and actual values, including their types. Check the setup first so you do not accidentally turn a real bug into a passing test.']]
@@ -35,9 +35,6 @@ const target=$('#coachMsg'),j=studio,i=j.i,err=r.error||r.output.slice(-1400)
 let [topic,,why,fix]=diagnose(r.kind,err,src)
 if(topic==='Syntax'&&err.includes("expected ':'"))fix='Add a colon (:) at the end of the line that starts the block. Put the next step four spaces further in.'
 if(topic==='Find a control'&&err.includes('Did you mean'))fix=err.split('Did you mean').slice(-1).map(x=>'Try the name '+x.replace('?','.'))[0]+' Match the label in the shop.'
-if(topic==='Title'&&src.includes('FieldShop'))fix='Change FieldShop to Fieldshop. The second S must be lowercase. Run it again to check the fix.'
-if(topic==='Checkout'&&err.includes('Actual value: \'Check email'))fix='Fill Email with qa@example.test before pressing Place order. The shop checks email before it checks consent.'
-if(topic==='Checkout'&&err.includes('Actual value: \'Accept terms first'))fix='Check Accept terms before Place order. If this is a negative test, keep the checkbox empty and verify the rejection instead.'
 const hint=closeLine(src,i,line),ref=book[i].find(a=>a[1]===hint)
 let detail=r.passed?'':(r.error||r.output.split('\n').filter(s=>/^E\s+/.test(s)).slice(0,4).join('\n')).slice(0,620)
 if(!r.passed){
@@ -67,7 +64,7 @@ try{
 
 function diagnose(kind,err,src){
  const diag=(kind||'')+' '+err
- const direct=[[/IndentationError|TabError|unexpected indent/i,0],[/SyntaxError|unterminated string|invalid syntax/i,1],[/no tests (ran|collected)|fixture ['"].+not found/i,2],[/strict mode|Ambiguous/i,3],[/Unsupported|needs the real Python runner/i,9],[/Missing |TimeoutError|No match for/i,4],[/NameError|AttributeError|ImportError|ModuleNotFoundError/i,8],[/Page title expected|to_have_title/,5],[/Cart \(|#count|cart_label|\.counter/,6],[/Confirmed ·|Check email|Sold out|Try again|Accept terms first|get_by_role\(["']status/i,7]]
+ const direct=[[/IndentationError|TabError|unexpected indent/i,0],[/SyntaxError|unterminated string|invalid syntax/i,1],[/no tests (ran|collected)|fixture ['"].+not found/i,2],[/strict mode|Ambiguous/i,3],[/Unsupported|needs the real Python runner/i,9],[/Missing |TimeoutError|No match for/i,4],[/NameError|AttributeError|ImportError|ModuleNotFoundError/i,8],[/Page title expected|to_have_title/,5],[/Cart \(|#count|cart_label|\.counter/,6],[/Checkout:|First Name is required|Postal Code is required|get_by_role\(["']status/i,7]]
  const hit=direct.find(([re])=>re.test(diag+' '+src))
  if(hit)return lessonsAI[hit[1]]
  return classify(diag,src)

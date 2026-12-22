@@ -26,12 +26,12 @@ def main():
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
             page = browser.new_page()
-            page.goto(URL + "/#code6")
+            page.goto(URL + "/#code30")
             expect(page.locator("#connectStatus")).to_contain_text("Ready to run")
             page.locator("#runTest").click()
             expect(page.locator("#runState")).to_have_text("Passed", timeout=65000)
             expect(page.locator("#environment")).to_contain_text("Chromium ")
-            print("Day 6 checkout passed:", page.locator("#environment").inner_text())
+            print("Day 30 checkout passed:", page.locator("#environment").inner_text())
             browser.close()
     finally:
         server.terminate()

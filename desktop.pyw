@@ -45,8 +45,8 @@ try:
             if check(41239,"/health",b"tracecamp-desktop"):break
             if proc.poll() is not None:break
             time.sleep(.15)
-    if not check(41239,"/health",b"tracecamp-desktop") or not check(41238,"/",b"Fieldshop"):
-        raise RuntimeError("Could not start the editor and practice shop. Check whether another program is using port 41238 or 41239. Close any separate Day 1 server.py and try again.")
+    if not check(41239,"/health",b"tracecamp-desktop"):
+        raise RuntimeError("Could not start the editor. Check whether another program is using port 41239.")
     if running and focus():sys.exit(0)
     chrome=Path(os.environ["ProgramFiles"])/"Google/Chrome/Application/chrome.exe"
     edge=Path(os.environ["ProgramFiles(x86)"])/"Microsoft/Edge/Application/msedge.exe"
@@ -57,6 +57,5 @@ try:
 except Exception as e:
     (ROOT/"startup.log").write_text(traceback.format_exc(),encoding="utf8")
     user32.MessageBoxW(None,str(e),"Tracecamp startup",16)
-
 
 

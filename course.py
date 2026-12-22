@@ -4,7 +4,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import mimetypes
-from shop_server import Shop
 ROOT=Path(__file__).resolve().parent
 WEB=ROOT/"web"
 LOCAL="http://127.0.0.1:41239"
@@ -138,17 +137,13 @@ if __name__=="__main__":
     os.chdir(WEB)
     try:
         server=ThreadingHTTPServer(("127.0.0.1",41239),Handler)
-        shop=ThreadingHTTPServer(("127.0.0.1",41238),Shop)
     except OSError:
-        sys.exit("Close any other Tracecamp runner or Day 1 server.py first, then restart.")
-    threading.Thread(target=shop.serve_forever,daemon=True).start()
+        sys.exit("Close any other Tracecamp runner first, then restart.")
     server.timeout=1
     try:
         while time.monotonic()-last_used<7200:server.handle_request()
     except KeyboardInterrupt:pass
     finally:
         end_process(active)
-        shop.shutdown()
         server.server_close()
-
 
